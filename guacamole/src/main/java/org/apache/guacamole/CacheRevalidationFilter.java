@@ -23,6 +23,7 @@ import java.io.IOException;
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.FilterConfig;
+import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
@@ -35,9 +36,11 @@ import javax.servlet.http.HttpServletResponse;
  */
 public class CacheRevalidationFilter implements Filter {
 
+    private ServletContext servletContext;
+
     @Override
     public void init(FilterConfig config) throws ServletException {
-        // No configuration
+        servletContext = config.getServletContext();
     }
 
     @Override
@@ -48,6 +51,11 @@ public class CacheRevalidationFilter implements Filter {
         httpResponse.addHeader("Cache-Control", "no-cache");
         httpResponse.addHeader("Pragma", "no-cache");
         
+        GheCspConfiguration csp = (GheCspConfiguration)
+                servletContext.getAttribute(GheCspConfiguration.ATTRIBUTE);
+        if (csp != null && csp.getPolicy() != null)
+            httpResponse.addHeader(GheCspConfiguration.HEADER, csp.getPolicy());
+
         chain.doFilter(request, response);
         
     }

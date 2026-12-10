@@ -199,6 +199,18 @@ public class GuacamoleServletContextListener extends GuiceServletContextListener
             logger.error("Unable to configure support for file environment properties: {}", e.getMessage(), e);
         }
 
+        // Freeze the GHE CSP configuration before serving requests.
+        try {
+            GheCspConfiguration csp = GheCspConfiguration.load(environment);
+            servletContextEvent.getServletContext().setAttribute(
+                    GheCspConfiguration.ATTRIBUTE, csp);
+            if (csp.getPolicy() != null)
+                logger.info("GHE CSP observation policy: {}", csp.getPolicy());
+        }
+        catch (GuacamoleException e) {
+            throw new IllegalStateException("Invalid GHE CSP configuration.", e);
+        }
+
         // Now that at least the main guacamole.properties source of
         // configuration information is available, initialize the session map
         sessionMap = new HashTokenSessionMap(environment);
