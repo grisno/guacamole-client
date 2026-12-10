@@ -45,8 +45,12 @@ final class GheCspConfiguration {
 
     static GheCspConfiguration load(Environment environment)
             throws GuacamoleException {
+        // Disabled modules must not evaluate inactive subordinate settings.
+        if (!environment.getProperty(property("ghe-csp-enabled"), false))
+            return new GheCspConfiguration(false, false, false, false, true);
+
         return new GheCspConfiguration(
-                environment.getProperty(property("ghe-csp-enabled"), false),
+                true,
                 environment.getProperty(property("ghe-csp-report-only"), false),
                 environment.getProperty(property("ghe-csp-unsafe-eval"), false),
                 environment.getProperty(property("ghe-csp-unsafe-inline-scripts"), false),
