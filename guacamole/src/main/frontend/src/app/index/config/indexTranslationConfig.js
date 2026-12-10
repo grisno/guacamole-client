@@ -38,6 +38,14 @@ angular.module('index').config(['$injector', function($injector) {
     // Load translations via translationLoader service
     $translateProvider.useLoader('translationLoader');
 
+    // Strict mode is selected by the document before AngularJS bootstraps.
+    // The production index does not set this marker until CSP enforcement
+    // is implemented and qualified. Report-only leaves the legacy adapter.
+    if (document.documentElement.getAttribute('data-ghe-csp-mode') === 'strict') {
+        $injector.get('$translateMessageFormatInterpolationProvider')
+            .messageFormatConfigurer(require('../../../../ghe-experimental/messageformat-configurer.cjs'));
+    }
+
     // Provide pluralization, etc. via messageformat.js
     $translateProvider.useMessageFormatInterpolation();
 
